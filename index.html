@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autoescuela App — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #0057B8;
+  --blue-dark: #003d82;
+  --blue-light: #e8f0fb;
+  --blue-mid: #1a6fd4;
+  --accent: #00b894;
+  --warn: #f39c12;
+  --danger: #e74c3c;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #1a202c;
+  --muted: #718096;
+  --light: #f7fafc;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: var(--blue);
+  color: white;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,87,184,0.3);
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.header-logo svg {
+  width: 32px;
+  height: 32px;
+  background: white;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.demo-badge {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* TABS */
+.tabs {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  padding: 0 24px;
+  gap: 4px;
+}
+
+.tab {
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.tab:hover { color: var(--blue); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* VIEWS */
+.view { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; }
+.view.active { display: block; }
+
+/* CARDS */
+.card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-body { padding: 20px; }
+
+/* AGENDA */
+.agenda-grid {
+  display: grid;
+  grid-template-columns: 60px repeat(5, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.agenda-header {
+  background: var(--blue);
+  color: white;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agenda-time {
+  background: var(--light);
+  padding: 8px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.agenda-cell {
+  background: white;
+  padding: 4px;
+  min-height: 52px;
+  position: relative;
+}
+
+.slot {
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slot:hover { transform: scale(1.02); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+.slot.booked { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+.slot.free { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.slot.blocked { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+.slot-name { font-weight: 600; font-size: 11px; }
+.slot-type { font-size: 10px; opacity: 0.8; }
+
+/* TODAY PANEL */
+.today-list { display: flex; flex-direction: column; gap: 8px; }
+
+.today-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--light);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.15s;
+}
+
+.today-item:hover { border-color: var(--blue); background: var(--blue-light); }
+
+.today-time {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  min-width: 50px;
+}
+
+.today-name { font-weight: 600; font-size: 14px; flex: 1; }
+.today-type {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.type-car { background: #dbeafe; color: #1d4ed8; }
+.type-truck { background: #fef3c7; color: #92400e; }
+
+.today-status {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.status-confirmed { background: #dcfce7; color: #166534; }
+.status-pending { background: #fef3c7; color: #92400e; }
+
+/* STATS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.stat-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,87,184,0.1); }
+
+.stat-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--blue);
+  font-family: 'DM Serif Display', serif;
+}
+
+.stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* STUDENT VIEW */
+.student-header {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+  color: white;
+  padding: 28px 24px;
+  text-align: center;
+}
+
+.student-name {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.student-meta {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 16px;
+}
+
+.student-chips {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.chip {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.booking-slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.booking-slot {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.booking-slot:hover { border-color: var(--blue); background: var(--blue-light); }
+.booking-slot.selected { border-color: var(--blue); background: var(--blue-light); }
+.booking-slot.taken { opacity: 0.4; cursor: not-allowed; background: var(--light); }
+
+.booking-slot-time { font-weight: 700; font-size: 16px; color: var(--blue); }
+.booking-slot-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.booking-slot-status { font-size: 11px; margin-top: 6px; font-weight: 600; }
+.booking-slot-status.free { color: #166534; }
+.booking-slot-status.taken { color: #991b1b; }
+
+.book-btn {
+  width: 100%;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.2s;
+  margin-top: 16px;
+}
+
+.book-btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+.book-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+/* HISTORIAL */
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: white;
+}
+
+.history-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-done { background: var(--accent); }
+.dot-cancelled { background: var(--danger); }
+.dot-upcoming { background: var(--warn); }
+
+.history-date { font-size: 13px; color: var(--muted); min-width: 100px; }
+.history-desc { font-size: 14px; font-weight: 500; flex: 1; }
+.history-badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.badge-done { background: #dcfce7; color: #166534; }
+.badge-cancelled { background: #fee2e2; color: #991b1b; }
+.badge-upcoming { background: #fef3c7; color: #92400e; }
+
+/* PROGRESS BAR */
+.progress-container { margin-top: 12px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--blue); border-radius: 4px; transition: width 1s ease; }
+
+/* ALERT */
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.alert-info { background: var(--blue-light); color: var(--blue); border: 1px solid #93c5fd; }
+.alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+/* SUCCESS ANIMATION */
+.success-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-overlay.show { display: flex; }
+
+.success-box {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  max-width: 340px;
+  animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.success-icon { font-size: 56px; margin-bottom: 16px; }
+.success-title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.success-desc { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+.success-close {
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* CALENDARIO MENSUAL */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cal-nav-btn {
+  background: var(--light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Outfit', sans-serif;
+}
+
+.cal-nav-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+
+.cal-month-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+
+.cal-day-header {
+  background: var(--blue);
+  color: white;
+  text-align: center;
+  padding: 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.cal-day {
+  background: white;
+  min-height: 80px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.cal-day:hover { background: var(--blue-light); }
+.cal-day.today { background: #eff6ff; }
+.cal-day.today .cal-day-num { background: var(--blue); color: white; }
+.cal-day.selected { background: var(--blue-light); outline: 2px solid var(--blue); outline-offset: -2px; }
+.cal-day.empty { background: var(--light); cursor: default; }
+.cal-day.empty:hover { background: var(--light); }
+.cal-day.weekend { background: #fafafa; }
+
+.cal-day-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 4px;
+}
+
+.cal-day-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cal-slot-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-slot-pill.car { background: #dbeafe; color: #1d4ed8; }
+.cal-slot-pill.truck { background: #fef3c7; color: #92400e; }
+.cal-slot-pill.more { background: var(--border); color: var(--muted); }
+
+/* MODAL DIA */
+.day-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 998;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.day-modal.show { display: flex; }
+
+.day-modal-box {
+  background: white;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: popIn 0.2s ease;
+}
+
+.day-modal-header {
+  background: var(--blue);
+  color: white;
+  padding: 16px 20px;
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-modal-title { font-size: 16px; font-weight: 700; }
+.day-modal-close {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-modal-body { padding: 16px; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .agenda-grid { display: none; }
+  .booking-slots { grid-template-columns: 1fr; }
+  .tabs { overflow-x: auto; }
+  .tab { font-size: 13px; padding: 12px 14px; }
+}
+
+/* WATERMARK */
+.watermark {
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.watermark a { color: var(--blue); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">
+    <svg viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="6" fill="#0057B8"/>
+      <path d="M8 22 L12 10 L16 18 L20 10 L24 22" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    Autoescuela App
+  </div>
+  <span class="demo-badge">✨ DEMO INTERACTIVA</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showView('agenda')">📅 Agenda hoy</div>
+  <div class="tab" onclick="showView('calendario')">📆 Calendario mensual</div>
+  <div class="tab" onclick="showView('alumno')">🎓 Vista alumno</div>
+  <div class="tab" onclick="showView('ficha')">📋 Ficha alumno</div>
+</div>
+
+<!-- VISTA CALENDARIO MENSUAL -->
+<div class="view" id="view-calendario">
+  <div class="card">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">← Anterior</button>
+      <div class="cal-month-title" id="cal-title">Marzo 2026</div>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">Siguiente →</button>
+    </div>
+    <div class="cal-grid" id="cal-grid">
+      <!-- generado por JS -->
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;">
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+      <span style="width:12px;height:12px;background:#dbeafe;border-radius:3px;display:inline-block;"></span> Práctica coche
+    </span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+      <span style="width:12px;height:12px;background:#fef3c7;border-radius:3px;display:inline-block;"></span> Práctica camión
+    </span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+      <span style="width:12px;height:12px;background:#eff6ff;border:2px solid var(--blue);border-radius:3px;display:inline-block;"></span> Hoy
+    </span>
+  </div>
+</div>
+
+<!-- MODAL DIA -->
+<div class="day-modal" id="day-modal" onclick="closeDayModal(event)">
+  <div class="day-modal-box">
+    <div class="day-modal-header">
+      <div class="day-modal-title" id="day-modal-title">Lunes 16 de marzo</div>
+      <button class="day-modal-close" onclick="closeDayModal()">✕</button>
+    </div>
+    <div class="day-modal-body" id="day-modal-body"></div>
+  </div>
+</div>
+
+<!-- VISTA 1: AGENDA INSTRUCTOR -->
+<div class="view active" id="view-agenda">
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">8</div>
+      <div class="stat-label">Prácticas hoy</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">34</div>
+      <div class="stat-label">Alumnos activos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">3</div>
+      <div class="stat-label">Exámenes este mes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">2</div>
+      <div class="stat-label">Alertas pendientes</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📅 Prácticas de hoy — Lunes 16 de marzo</div>
+      <span style="font-size:12px;color:var(--muted)">8 sesiones programadas</span>
+    </div>
+    <div class="card-body">
+      <div class="today-list">
+        <div class="today-item">
+          <div class="today-time">8:00</div>
+          <div class="today-name">Carlos Martínez</div>
+          <span class="today-type type-car">🚗 Coche</span>
+          <span class="today-status status-confirmed">✓ Confirmada</span>
+        </div>
+        <div class="today-item">
+          <div class="today-time">8:55</div>
+          <div class="today-name">Laura Sánchez</div>
+          <span class="today-type type-car">🚗 Coche</span>
+          <span class="today-status status-confirmed">✓ Confirmada</span>
+        </div>
+        <div class="today-item">
+          <div class="today-time">9:50</div>
+          <div class="today-name">Miguel Fernández</div>
+          <span class="today-type type-truck">🚛 Camión</span>
+          <span class="today-status status-confirmed">✓ Confirmada</span>
+        </div>
+        <div class="today-item">
+          <div class="today-time">11:00</div>
+          <div class="today-name">Ana García</div>
+          <span class="today-type type-car">🚗 Coche</span>
+          <span class="today-status status-confirmed">✓ Confirmada</span>
+        </div>
+        <div class="today-item">
+          <div class="today-time">11:55</div>
+          <div class="today-name">Pablo López</div>
+          <span class="today-type type-car">🚗 Coche</span>
+          <span class="today-status status-pending">⏳ Pendiente</span>
+        </div>
+        <div class="today-item">
+          <div class="today-time">16:00</div>
+          <div class="today-name">Sofía Rodríguez</div>
+          <span class="today-type type-car">🚗 Coche</span>
+          <span class="today-status status-confirmed">✓ Confirmada</span>
+        </div>
+        <div class="today-item">
+          <div class="today-time">16:55</div>
+          <div class="today-name">Javier Torres</div>
+          <span class="today-type type-truck">🚛 Camión</span>
+          <span class="today-status status-confirmed">✓ Confirmada</span>
+        </div>
+        <div class="today-item">
+          <div class="today-time">18:05</div>
+          <div class="today-name">Elena Morales</div>
+          <span class="today-type type-car">🚗 Coche</span>
+          <span class="today-status status-confirmed">✓ Confirmada</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📆 Semana del 16 al 20 de marzo</div>
+    </div>
+    <div class="card-body" style="overflow-x:auto;">
+      <div class="agenda-grid">
+        <div class="agenda-header" style="background:var(--light);color:var(--muted)"></div>
+        <div class="agenda-header">LUN 16</div>
+        <div class="agenda-header">MAR 17</div>
+        <div class="agenda-header">MIÉ 18</div>
+        <div class="agenda-header">JUE 19</div>
+        <div class="agenda-header">VIE 20</div>
+
+        <div class="agenda-time">8:00</div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">C. Martínez</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">A. García</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot free"><span class="slot-name">Libre</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">S. Rodríguez</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">P. López</span><span class="slot-type">🚗 Coche</span></div></div>
+
+        <div class="agenda-time">8:55</div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">L. Sánchez</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot free"><span class="slot-name">Libre</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">J. Torres</span><span class="slot-type">🚛 Camión</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">M. Fernández</span><span class="slot-type">🚛 Camión</span></div></div>
+        <div class="agenda-cell"><div class="slot free"><span class="slot-name">Libre</span></div></div>
+
+        <div class="agenda-time">9:50</div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">M. Fernández</span><span class="slot-type">🚛 Camión</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">E. Morales</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">C. Martínez</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot free"><span class="slot-name">Libre</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">L. Sánchez</span><span class="slot-type">🚗 Coche</span></div></div>
+
+        <div class="agenda-time">16:00</div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">S. Rodríguez</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot blocked"><span class="slot-name">Bloqueado</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">A. García</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">P. López</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot free"><span class="slot-name">Libre</span></div></div>
+
+        <div class="agenda-time">16:55</div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">J. Torres</span><span class="slot-type">🚛 Camión</span></div></div>
+        <div class="agenda-cell"><div class="slot blocked"><span class="slot-name">Bloqueado</span></div></div>
+        <div class="agenda-cell"><div class="slot free"><span class="slot-name">Libre</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">E. Morales</span><span class="slot-type">🚗 Coche</span></div></div>
+        <div class="agenda-cell"><div class="slot booked"><span class="slot-name">C. Martínez</span><span class="slot-type">🚗 Coche</span></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- VISTA 2: ALUMNO -->
+<div class="view" id="view-alumno">
+  <div class="card" style="max-width:480px;margin:0 auto;">
+    <div class="student-header">
+      <div style="font-size:48px;margin-bottom:12px;">🎓</div>
+      <div class="student-name">Carlos Martínez</div>
+      <div class="student-meta">Alumno nº 007 · Autoescuela Demo</div>
+      <div class="student-chips">
+        <span class="chip">🚗 Permiso B</span>
+        <span class="chip">12 prácticas realizadas</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="alert alert-info">
+        💡 Tienes 1 reserva activa. Solo puedes tener una práctica reservada a la vez.
+      </div>
+
+      <div style="font-weight:600;font-size:15px;margin-bottom:12px;">Reservar próxima práctica</div>
+
+      <div class="booking-slots" id="slots-container">
+        <div class="booking-slot taken" onclick="selectSlot(this)">
+          <div class="booking-slot-time">8:00</div>
+          <div class="booking-slot-date">Lun 16 marzo</div>
+          <div class="booking-slot-status taken">✗ Ocupada</div>
+        </div>
+        <div class="booking-slot" onclick="selectSlot(this)" data-time="8:55" data-date="Mar 17 marzo">
+          <div class="booking-slot-time">8:55</div>
+          <div class="booking-slot-date">Mar 17 marzo</div>
+          <div class="booking-slot-status free">✓ Disponible</div>
+        </div>
+        <div class="booking-slot" onclick="selectSlot(this)" data-time="9:50" data-date="Mié 18 marzo">
+          <div class="booking-slot-time">9:50</div>
+          <div class="booking-slot-date">Mié 18 marzo</div>
+          <div class="booking-slot-status free">✓ Disponible</div>
+        </div>
+        <div class="booking-slot taken">
+          <div class="booking-slot-time">11:00</div>
+          <div class="booking-slot-date">Jue 19 marzo</div>
+          <div class="booking-slot-status taken">✗ Ocupada</div>
+        </div>
+        <div class="booking-slot" onclick="selectSlot(this)" data-time="16:00" data-date="Vie 20 marzo">
+          <div class="booking-slot-time">16:00</div>
+          <div class="booking-slot-date">Vie 20 marzo</div>
+          <div class="booking-slot-status free">✓ Disponible</div>
+        </div>
+        <div class="booking-slot" onclick="selectSlot(this)" data-time="16:55" data-date="Lun 23 marzo">
+          <div class="booking-slot-time">16:55</div>
+          <div class="booking-slot-date">Lun 23 marzo</div>
+          <div class="booking-slot-status free">✓ Disponible</div>
+        </div>
+      </div>
+
+      <button class="book-btn" id="book-btn" disabled onclick="bookSlot()">
+        Selecciona un horario para reservar
+      </button>
+
+      <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;">
+        ⏰ Cancelación gratuita hasta 24h antes
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VISTA 3: FICHA ALUMNO -->
+<div class="view" id="view-ficha">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👤 Ficha — Laura Sánchez</div>
+          <span style="background:#dcfce7;color:#166534;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600;">Activa</span>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+            <div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">DNI</div>
+              <div style="font-weight:600;font-size:14px;">12345678A</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Nº alumno</div>
+              <div style="font-weight:600;font-size:14px;">#012</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Teléfono</div>
+              <div style="font-weight:600;font-size:14px;">612 345 678</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Permiso</div>
+              <div style="font-weight:600;font-size:14px;">🚗 Tipo B</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Alta</div>
+              <div style="font-weight:600;font-size:14px;">10 enero 2026</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Próximo examen</div>
+              <div style="font-weight:600;font-size:14px;">28 marzo 2026</div>
+            </div>
+          </div>
+
+          <div class="progress-container">
+            <div class="progress-label">
+              <span style="font-weight:600;font-size:13px;">Prácticas realizadas</span>
+              <span style="color:var(--blue);font-weight:700;">18 / 30</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:60%"></div>
+            </div>
+          </div>
+
+          <div class="progress-container" style="margin-top:12px;">
+            <div class="progress-label">
+              <span style="font-weight:600;font-size:13px;">Pagos al día</span>
+              <span style="color:var(--accent);font-weight:700;">720€ / 900€</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:80%;background:var(--accent)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚠️ Alertas</div>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info">📅 Examen próximo el 28 de marzo — quedan 12 días</div>
+          <div style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:12px 16px;border-radius:8px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;">
+            💰 Pago pendiente de 180€
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Historial de prácticas</div>
+          <span style="font-size:12px;color:var(--muted)">18 realizadas</span>
+        </div>
+        <div class="card-body">
+          <div class="history-list">
+            <div class="history-item">
+              <div class="history-dot dot-upcoming"></div>
+              <div class="history-date">Mar 17 marzo</div>
+              <div class="history-desc">8:55 — Práctica coche</div>
+              <span class="history-badge badge-upcoming">Próxima</span>
+            </div>
+            <div class="history-item">
+              <div class="history-dot dot-done"></div>
+              <div class="history-date">Lun 10 marzo</div>
+              <div class="history-desc">9:50 — Práctica coche</div>
+              <span class="history-badge badge-done">Realizada</span>
+            </div>
+            <div class="history-item">
+              <div class="history-dot dot-done"></div>
+              <div class="history-date">Vie 7 marzo</div>
+              <div class="history-desc">8:00 — Práctica coche</div>
+              <span class="history-badge badge-done">Realizada</span>
+            </div>
+            <div class="history-item">
+              <div class="history-dot dot-cancelled"></div>
+              <div class="history-date">Mié 5 marzo</div>
+              <div class="history-desc">16:00 — Práctica coche</div>
+              <span class="history-badge badge-cancelled">Cancelada</span>
+            </div>
+            <div class="history-item">
+              <div class="history-dot dot-done"></div>
+              <div class="history-date">Lun 3 marzo</div>
+              <div class="history-desc">11:00 — Práctica coche</div>
+              <span class="history-badge badge-done">Realizada</span>
+            </div>
+            <div class="history-item">
+              <div class="history-dot dot-done"></div>
+              <div class="history-date">Vie 28 feb</div>
+              <div class="history-desc">8:55 — Práctica coche</div>
+              <span class="history-badge badge-done">Realizada</span>
+            </div>
+            <div class="history-item">
+              <div class="history-dot dot-done"></div>
+              <div class="history-date">Mar 25 feb</div>
+              <div class="history-desc">16:55 — Práctica coche</div>
+              <span class="history-badge badge-done">Realizada</span>
+            </div>
+            <div class="history-item">
+              <div class="history-dot dot-done"></div>
+              <div class="history-date">Lun 24 feb</div>
+              <div class="history-desc">9:50 — Práctica coche</div>
+              <span class="history-badge badge-done">Realizada</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="watermark">
+  Demo desarrollada por <a href="https://mbl-landing-page.vercel.app" target="_blank">MBL Studio</a> · desarrollo@mblcorporacion.es
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="success-icon">✅</div>
+    <div class="success-title">¡Práctica reservada!</div>
+    <div class="success-desc" id="success-desc">Tu práctica ha sido confirmada. Recibirás un recordatorio por WhatsApp 24h antes.</div>
+    <button class="success-close" onclick="closeSuccess()">Perfecto, gracias</button>
+  </div>
+</div>
+
+<script>
+let selectedSlot = null;
+let currentMonth = 2; // marzo (0-indexed)
+let currentYear = 2026;
+
+// Datos de prácticas por día
+const practicesData = {
+  '2026-3-2':  [{t:'8:00',n:'C. Martínez',type:'car'},{t:'9:50',n:'L. Sánchez',type:'car'},{t:'16:00',n:'M. Fernández',type:'truck'}],
+  '2026-3-3':  [{t:'8:55',n:'A. García',type:'car'},{t:'11:00',n:'P. López',type:'car'}],
+  '2026-3-4':  [{t:'8:00',n:'S. Rodríguez',type:'car'},{t:'9:50',n:'J. Torres',type:'truck'},{t:'16:55',n:'E. Morales',type:'car'}],
+  '2026-3-5':  [{t:'8:55',n:'C. Martínez',type:'car'},{t:'16:00',n:'L. Sánchez',type:'car'},{t:'17:55',n:'A. García',type:'car'}],
+  '2026-3-6':  [{t:'9:50',n:'P. López',type:'car'},{t:'11:00',n:'M. Fernández',type:'truck'}],
+  '2026-3-9':  [{t:'8:00',n:'J. Torres',type:'truck'},{t:'9:50',n:'E. Morales',type:'car'},{t:'16:00',n:'C. Martínez',type:'car'}],
+  '2026-3-10': [{t:'8:55',n:'L. Sánchez',type:'car'},{t:'11:00',n:'S. Rodríguez',type:'car'}],
+  '2026-3-11': [{t:'8:00',n:'A. García',type:'car'},{t:'9:50',n:'P. López',type:'car'},{t:'16:55',n:'M. Fernández',type:'truck'}],
+  '2026-3-12': [{t:'8:55',n:'E. Morales',type:'car'},{t:'16:00',n:'J. Torres',type:'truck'},{t:'17:55',n:'C. Martínez',type:'car'}],
+  '2026-3-13': [{t:'9:50',n:'L. Sánchez',type:'car'},{t:'11:00',n:'A. García',type:'car'}],
+  '2026-3-16': [{t:'8:00',n:'C. Martínez',type:'car'},{t:'8:55',n:'L. Sánchez',type:'car'},{t:'9:50',n:'M. Fernández',type:'truck'},{t:'11:00',n:'A. García',type:'car'},{t:'11:55',n:'P. López',type:'car'},{t:'16:00',n:'S. Rodríguez',type:'car'},{t:'16:55',n:'J. Torres',type:'truck'},{t:'18:05',n:'E. Morales',type:'car'}],
+  '2026-3-17': [{t:'8:00',n:'A. García',type:'car'},{t:'9:50',n:'E. Morales',type:'car'},{t:'16:55',n:'C. Martínez',type:'car'}],
+  '2026-3-18': [{t:'8:55',n:'J. Torres',type:'truck'},{t:'11:00',n:'L. Sánchez',type:'car'},{t:'16:00',n:'A. García',type:'car'}],
+  '2026-3-19': [{t:'8:00',n:'S. Rodríguez',type:'car'},{t:'8:55',n:'M. Fernández',type:'truck'},{t:'16:00',n:'P. López',type:'car'},{t:'16:55',n:'E. Morales',type:'car'}],
+  '2026-3-20': [{t:'8:00',n:'P. López',type:'car'},{t:'9:50',n:'L. Sánchez',type:'car'},{t:'16:55',n:'C. Martínez',type:'car'}],
+  '2026-3-23': [{t:'8:55',n:'E. Morales',type:'car'},{t:'11:00',n:'J. Torres',type:'truck'},{t:'16:00',n:'A. García',type:'car'}],
+  '2026-3-24': [{t:'8:00',n:'C. Martínez',type:'car'},{t:'9:50',n:'S. Rodríguez',type:'car'}],
+  '2026-3-25': [{t:'8:55',n:'M. Fernández',type:'truck'},{t:'16:00',n:'L. Sánchez',type:'car'},{t:'16:55',n:'P. López',type:'car'}],
+  '2026-3-26': [{t:'8:00',n:'A. García',type:'car'},{t:'11:00',n:'E. Morales',type:'car'}],
+  '2026-3-27': [{t:'9:50',n:'J. Torres',type:'truck'},{t:'16:55',n:'C. Martínez',type:'car'}],
+  '2026-3-30': [{t:'8:00',n:'L. Sánchez',type:'car'},{t:'8:55',n:'S. Rodríguez',type:'car'},{t:'16:00',n:'M. Fernández',type:'truck'}],
+  '2026-3-31': [{t:'9:50',n:'P. López',type:'car'},{t:'11:00',n:'A. García',type:'car'},{t:'16:55',n:'E. Morales',type:'car'}],
+  '2026-4-1':  [{t:'8:00',n:'C. Martínez',type:'car'},{t:'9:50',n:'J. Torres',type:'truck'}],
+  '2026-4-2':  [{t:'8:55',n:'L. Sánchez',type:'car'},{t:'16:00',n:'S. Rodríguez',type:'car'},{t:'16:55',n:'A. García',type:'car'}],
+  '2026-4-3':  [{t:'8:00',n:'M. Fernández',type:'truck'},{t:'11:00',n:'P. López',type:'car'}],
+};
+
+const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const dayNames = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const dayNamesFull = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  document.getElementById('cal-title').textContent = monthNames[currentMonth] + ' ' + currentYear;
+
+  let html = '';
+  dayNames.forEach(d => { html += `<div class="cal-day-header">${d}</div>`; });
+
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  let startDow = firstDay.getDay();
+  startDow = startDow === 0 ? 6 : startDow - 1; // lunes=0
+
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const today = new Date();
+
+  for (let i = 0; i < startDow; i++) html += '<div class="cal-day empty"></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${currentYear}-${currentMonth+1}-${d}`;
+    const practices = practicesData[key] || [];
+    const dow = (startDow + d - 1) % 7;
+    const isWeekend = dow === 5 || dow === 6;
+    const isToday = today.getDate() === d && today.getMonth() === currentMonth && today.getFullYear() === currentYear;
+
+    let classes = 'cal-day';
+    if (isToday) classes += ' today';
+    if (isWeekend) classes += ' weekend';
+
+    let pillsHtml = '';
+    const visible = practices.slice(0, 3);
+    visible.forEach(p => {
+      pillsHtml += `<div class="cal-slot-pill ${p.type}">${p.t} ${p.n}</div>`;
+    });
+    if (practices.length > 3) {
+      pillsHtml += `<div class="cal-slot-pill more">+${practices.length - 3} más</div>`;
+    }
+
+    html += `<div class="${classes}" onclick="openDayModal(${d}, ${currentMonth+1}, ${currentYear})">
+      <div class="cal-day-num">${d}</div>
+      <div class="cal-day-slots">${pillsHtml}</div>
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function changeMonth(dir) {
+  currentMonth += dir;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+function openDayModal(d, m, y) {
+  const key = `${y}-${m}-${d}`;
+  const practices = practicesData[key] || [];
+  const date = new Date(y, m-1, d);
+  const dow = date.getDay();
+  const dowIdx = dow === 0 ? 6 : dow - 1;
+  const title = `${dayNamesFull[dowIdx].charAt(0).toUpperCase() + dayNamesFull[dowIdx].slice(1)} ${d} de ${monthNames[m-1].toLowerCase()}`;
+
+  document.getElementById('day-modal-title').textContent = title;
+
+  let body = '';
+  if (practices.length === 0) {
+    body = `<div style="text-align:center;padding:32px;color:var(--muted);">
+      <div style="font-size:40px;margin-bottom:12px;">📭</div>
+      <div style="font-weight:600;font-size:15px;">Sin prácticas este día</div>
+      <div style="font-size:13px;margin-top:4px;">La agenda está libre</div>
+    </div>`;
+  } else {
+    body = `<div style="margin-bottom:12px;font-size:13px;color:var(--muted);font-weight:500;">${practices.length} práctica${practices.length>1?'s':''} programada${practices.length>1?'s':''}</div>`;
+    practices.forEach(p => {
+      const typeLabel = p.type === 'car' ? '🚗 Coche' : '🚛 Camión';
+      const typeClass = p.type === 'car' ? 'type-car' : 'type-truck';
+      body += `<div class="today-item" style="margin-bottom:8px;">
+        <div class="today-time">${p.t}</div>
+        <div class="today-name">${p.n}</div>
+        <span class="today-type ${typeClass}">${typeLabel}</span>
+        <span class="today-status status-confirmed">✓</span>
+      </div>`;
+    });
+  }
+
+  document.getElementById('day-modal-body').innerHTML = body;
+  document.getElementById('day-modal').classList.add('show');
+}
+
+function closeDayModal(e) {
+  if (!e || e.target === document.getElementById('day-modal')) {
+    document.getElementById('day-modal').classList.remove('show');
+  }
+}
+
+function showView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  event.target.classList.add('active');
+  if (view === 'calendario') renderCalendar();
+}
+
+function selectSlot(el) {
+  if (el.classList.contains('taken')) return;
+  document.querySelectorAll('.booking-slot').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot = el;
+  const btn = document.getElementById('book-btn');
+  btn.disabled = false;
+  btn.textContent = `Reservar ${el.dataset.time} — ${el.dataset.date}`;
+}
+
+function bookSlot() {
+  if (!selectedSlot) return;
+  const desc = document.getElementById('success-desc');
+  desc.textContent = `Práctica reservada el ${selectedSlot.dataset.date} a las ${selectedSlot.dataset.time}. Recibirás un recordatorio por WhatsApp 24h antes.`;
+  document.getElementById('success-overlay').classList.add('show');
+  selectedSlot.classList.add('taken');
+  selectedSlot.classList.remove('selected', 'free');
+  selectedSlot.querySelector('.booking-slot-status').textContent = '✗ Ocupada';
+  selectedSlot.querySelector('.booking-slot-status').className = 'booking-slot-status taken';
+  selectedSlot.onclick = null;
+  selectedSlot = null;
+  document.getElementById('book-btn').disabled = true;
+  document.getElementById('book-btn').textContent = 'Selecciona un horario para reservar';
+}
+
+function closeSuccess() {
+  document.getElementById('success-overlay').classList.remove('show');
+}
+</script>
+</body>
+</html>
